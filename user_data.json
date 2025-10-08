@@ -1,0 +1,18 @@
+{
+  "users": {
+    "alej": {
+      "password": "123",
+      "email": "ale@gmail.com",
+      "profile": {
+        "nombre": "12",
+        "edad": 22,
+        "altura": 179.0,
+        "peso": 77.0,
+        "objetivo": "lolear"
+      },
+      "rutinas": [],
+      "alimentacion": []
+    }
+  },
+  "current_user": "alej"
+}
