@@ -1,15 +1,16 @@
 """
 Módulo de registro y seguimiento de alimentación
+Diseño moderno con colores personalizados
 """
 
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
-from kivy.uix.label import Label
-from kivy.uix.textinput import TextInput
-from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
+from kivy.graphics import Color, RoundedRectangle
 
 from screens.base_screen import BaseScreen
+from utils.theme import Theme, AppConfig
+from utils.widgets import ModernTextInput, ModernButton, ModernLabel
 
 
 class AlimentacionModule(BoxLayout, BaseScreen):
@@ -26,8 +27,9 @@ class AlimentacionModule(BoxLayout, BaseScreen):
         """
         super().__init__(**kwargs)
         self.data_manager = data_manager
+        self.theme = Theme()
         self.orientation = 'vertical'
-        self.padding = 20
+        self.padding = AppConfig.PADDING_MEDIUM
         self.spacing = 15
         self.build_ui()
     
@@ -58,20 +60,22 @@ class AlimentacionModule(BoxLayout, BaseScreen):
         # Cargar alimentación existente
         self.load_alimentacion()
     
-    def _create_title(self) -> Label:
+    def _create_title(self) -> ModernLabel:
         """
         Crea el título del módulo
         
         Returns:
-            Label: Título configurado
+            ModernLabel: Título configurado
         """
-        return Label(
-            text='Registro de Alimentación',
-            font_size='24sp',
+        title = ModernLabel(
+            text='Registro de Alimentacion',
+            label_type='title',
             size_hint_y=None,
-            height='50dp',
-            color=(1, 1, 1, 1)
+            height=50
         )
+        title.color = self.theme.PURPLE
+        title.text_size = (280, None)
+        return title
     
     def _create_form_layout(self) -> GridLayout:
         """
@@ -80,14 +84,14 @@ class AlimentacionModule(BoxLayout, BaseScreen):
         Returns:
             GridLayout: Formulario configurado
         """
-        form_layout = GridLayout(cols=2, spacing=10, size_hint_y=None, height='200dp')
+        form_layout = GridLayout(cols=2, spacing=12, size_hint_y=None, height=230, padding=5)
         
         # Campos del formulario
         fields = [
             ('Alimento:', 'alimento_input', False),
             ('Cantidad (g):', 'cantidad_input', True),
-            ('Calorías:', 'calorias_input', True),
-            ('Proteínas (g):', 'proteinas_input', True)
+            ('Calorias:', 'calorias_input', True),
+            ('Proteinas (g):', 'proteinas_input', True)
         ]
         
         for label_text, attr_name, is_numeric in fields:
@@ -98,72 +102,73 @@ class AlimentacionModule(BoxLayout, BaseScreen):
         
         return form_layout
     
-    def _create_form_label(self, text: str) -> Label:
+    def _create_form_label(self, text: str) -> ModernLabel:
         """
         Crea un label para el formulario
         
         Args:
-            text (str): Texto del label
+            text: Texto del label
             
         Returns:
-            Label: Label configurado
+            ModernLabel: Label configurado
         """
-        return Label(
+        label = ModernLabel(
             text=text,
-            size_hint_x=0.3,
-            color=(1, 1, 1, 1)
+            label_type='small',
+            size_hint_x=0.4,
+            halign='left'
         )
+        label.text_size = (100, None)
+        return label
     
-    def _create_form_input(self, attr_name: str, is_numeric: bool) -> TextInput:
+    def _create_form_input(self, attr_name: str, is_numeric: bool) -> ModernTextInput:
         """
         Crea un campo de entrada para el formulario
         
         Args:
-            attr_name (str): Nombre del atributo
-            is_numeric (bool): Si acepta solo números
+            attr_name: Nombre del atributo
+            is_numeric: Si acepta solo números
             
         Returns:
-            TextInput: Campo de entrada configurado
+            ModernTextInput: Campo de entrada configurado
         """
         input_filter = 'float' if is_numeric else None
         
-        return TextInput(
-            multiline=False,
-            input_filter=input_filter,
-            background_color=(0.25, 0.25, 0.25, 1),
-            foreground_color=(1, 1, 1, 1)
+        return ModernTextInput(
+            hint_text='',
+            input_filter=input_filter
         )
     
-    def _create_add_button(self) -> Button:
+    def _create_add_button(self) -> ModernButton:
         """
         Crea el botón para agregar alimento
         
         Returns:
-            Button: Botón configurado
+            ModernButton: Botón configurado
         """
-        btn = Button(
+        btn = ModernButton(
             text='Agregar Alimento',
-            size_hint_y=None,
-            height='48dp',
-            background_color=(0.4, 0.7, 0.4, 1)
+            button_type='success'
         )
         btn.bind(on_press=self.add_alimento)
         return btn
     
-    def _create_resumen_label(self) -> Label:
+    def _create_resumen_label(self) -> ModernLabel:
         """
         Crea el label de resumen de calorías
         
         Returns:
-            Label: Label de resumen configurado
+            ModernLabel: Label de resumen configurado
         """
-        return Label(
-            text='Calorías totales del día: 0',
-            font_size='18sp',
+        label = ModernLabel(
+            text='Calorias totales del dia: 0',
+            label_type='subtitle',
             size_hint_y=None,
-            height='40dp',
-            color=(0.8, 0.6, 0.2, 1)
+            height=45
         )
+        label.color = self.theme.PINK_DARK
+        label.text_size = (280, None)
+        return label
     
     def _create_alimentos_scroll(self) -> ScrollView:
         """
@@ -247,38 +252,61 @@ class AlimentacionModule(BoxLayout, BaseScreen):
                 total_calorias += alimento['calorias']
         
         # Actualizar resumen
-        self.resumen_label.text = f'Calorías totales del día: {total_calorias:.0f}'
+        self.resumen_label.text = f'Calorias totales del dia: {total_calorias:.0f}'
     
     def _create_alimento_widget(self, alimento: dict, index: int) -> BoxLayout:
         """
         Crea un widget para mostrar un alimento individual
         
         Args:
-            alimento (dict): Datos del alimento
-            index (int): Índice del alimento
+            alimento: Datos del alimento
+            index: Índice del alimento
             
         Returns:
             BoxLayout: Widget de alimento configurado
         """
-        alimento_widget = BoxLayout(orientation='horizontal', size_hint_y=None, height='40dp')
+        alimento_widget = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=50,
+            padding=10,
+            spacing=8
+        )
+        
+        # Fondo de la tarjeta
+        with alimento_widget.canvas.before:
+            Color(*self.theme.BG_CARD)
+            alimento_bg = RoundedRectangle(
+                size=alimento_widget.size,
+                pos=alimento_widget.pos,
+                radius=[AppConfig.BORDER_RADIUS_SMALL]
+            )
+        
+        def update_bg(*args):
+            alimento_bg.pos = alimento_widget.pos
+            alimento_bg.size = alimento_widget.size
+        
+        alimento_widget.bind(pos=update_bg, size=update_bg)
         
         # Texto informativo
         info_text = f"{alimento['alimento']} - {alimento['cantidad']}g ({alimento['calorias']} cal)"
         if alimento['proteinas'] > 0:
             info_text += f" - {alimento['proteinas']}g prot"
         
-        alimento_label = Label(
+        alimento_label = ModernLabel(
             text=info_text,
-            text_size=(None, None),
-            color=(1, 1, 1, 1)
+            label_type='small',
+            halign='left',
+            valign='middle'
         )
+        alimento_label.text_size = (180, None)
         
         # Botón eliminar
-        delete_btn = Button(
+        delete_btn = ModernButton(
             text='X',
+            button_type='danger',
             size_hint_x=None,
-            width='40dp',
-            background_color=(0.8, 0.3, 0.3, 1)
+            width=40
         )
         delete_btn.bind(on_press=lambda x: self.delete_alimento(index))
         

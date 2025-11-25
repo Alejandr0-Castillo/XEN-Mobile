@@ -1,16 +1,16 @@
 """
 Módulo de gestión de rutinas de ejercicio
+Diseño moderno con colores personalizados
 """
 
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
-from kivy.uix.label import Label
-from kivy.uix.textinput import TextInput
-from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
-from kivy.uix.popup import Popup
+from kivy.graphics import Color, RoundedRectangle
 
 from screens.base_screen import BaseScreen
+from utils.theme import Theme, AppConfig
+from utils.widgets import ModernTextInput, ModernButton, ModernLabel
 
 
 class RutinaModule(BoxLayout, BaseScreen):
@@ -27,8 +27,9 @@ class RutinaModule(BoxLayout, BaseScreen):
         """
         super().__init__(**kwargs)
         self.data_manager = data_manager
+        self.theme = Theme()
         self.orientation = 'vertical'
-        self.padding = 20
+        self.padding = AppConfig.PADDING_MEDIUM
         self.spacing = 15
         self.build_ui()
     
@@ -55,20 +56,22 @@ class RutinaModule(BoxLayout, BaseScreen):
         # Cargar rutinas existentes
         self.load_rutinas()
     
-    def _create_title(self) -> Label:
+    def _create_title(self) -> ModernLabel:
         """
         Crea el título del módulo
         
         Returns:
-            Label: Título configurado
+            ModernLabel: Título configurado
         """
-        return Label(
-            text='Gestión de Rutinas',
-            font_size='24sp',
+        title = ModernLabel(
+            text='Gestion de Rutinas',
+            label_type='title',
             size_hint_y=None,
-            height='50dp',
-            color=(1, 1, 1, 1)
+            height=50
         )
+        title.color = self.theme.PURPLE
+        title.text_size = (280, None)
+        return title
     
     def _create_form_layout(self) -> GridLayout:
         """
@@ -77,7 +80,7 @@ class RutinaModule(BoxLayout, BaseScreen):
         Returns:
             GridLayout: Formulario configurado
         """
-        form_layout = GridLayout(cols=2, spacing=10, size_hint_y=None, height='200dp')
+        form_layout = GridLayout(cols=2, spacing=12, size_hint_y=None, height=230, padding=5)
         
         # Campos del formulario
         fields = [
@@ -95,56 +98,55 @@ class RutinaModule(BoxLayout, BaseScreen):
         
         return form_layout
     
-    def _create_form_label(self, text: str) -> Label:
+    def _create_form_label(self, text: str) -> ModernLabel:
         """
         Crea un label para el formulario
         
         Args:
-            text (str): Texto del label
+            text: Texto del label
             
         Returns:
-            Label: Label configurado
+            ModernLabel: Label configurado
         """
-        return Label(
+        label = ModernLabel(
             text=text,
-            size_hint_x=0.3,
-            color=(1, 1, 1, 1)
+            label_type='small',
+            size_hint_x=0.4,
+            halign='left'
         )
+        label.text_size = (100, None)
+        return label
     
-    def _create_form_input(self, attr_name: str, is_numeric: bool) -> TextInput:
+    def _create_form_input(self, attr_name: str, is_numeric: bool) -> ModernTextInput:
         """
         Crea un campo de entrada para el formulario
         
         Args:
-            attr_name (str): Nombre del atributo
-            is_numeric (bool): Si acepta solo números
+            attr_name: Nombre del atributo
+            is_numeric: Si acepta solo números
             
         Returns:
-            TextInput: Campo de entrada configurado
+            ModernTextInput: Campo de entrada configurado
         """
         input_filter = 'int' if is_numeric else None
         if attr_name == 'peso_input':
             input_filter = 'float'
             
-        return TextInput(
-            multiline=False,
-            input_filter=input_filter,
-            background_color=(0.25, 0.25, 0.25, 1),
-            foreground_color=(1, 1, 1, 1)
+        return ModernTextInput(
+            hint_text='',
+            input_filter=input_filter
         )
     
-    def _create_add_button(self) -> Button:
+    def _create_add_button(self) -> ModernButton:
         """
         Crea el botón para agregar ejercicio
         
         Returns:
-            Button: Botón configurado
+            ModernButton: Botón configurado
         """
-        btn = Button(
+        btn = ModernButton(
             text='Agregar Ejercicio',
-            size_hint_y=None,
-            height='48dp',
-            background_color=(0.4, 0.7, 0.4, 1)
+            button_type='success'
         )
         btn.bind(on_press=self.add_ejercicio)
         return btn
@@ -231,31 +233,54 @@ class RutinaModule(BoxLayout, BaseScreen):
         Crea un widget para mostrar una rutina individual
         
         Args:
-            rutina (dict): Datos de la rutina
-            index (int): Índice de la rutina
+            rutina: Datos de la rutina
+            index: Índice de la rutina
             
         Returns:
             BoxLayout: Widget de rutina configurado
         """
-        rutina_widget = BoxLayout(orientation='horizontal', size_hint_y=None, height='40dp')
+        rutina_widget = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=50,
+            padding=10,
+            spacing=8
+        )
+        
+        # Fondo de la tarjeta
+        with rutina_widget.canvas.before:
+            Color(*self.theme.BG_CARD)
+            rutina_bg = RoundedRectangle(
+                size=rutina_widget.size,
+                pos=rutina_widget.pos,
+                radius=[AppConfig.BORDER_RADIUS_SMALL]
+            )
+        
+        def update_bg(*args):
+            rutina_bg.pos = rutina_widget.pos
+            rutina_bg.size = rutina_widget.size
+        
+        rutina_widget.bind(pos=update_bg, size=update_bg)
         
         # Texto informativo
         info_text = f"{rutina['ejercicio']} - {rutina['series']}x{rutina['repeticiones']}"
         if rutina['peso'] > 0:
             info_text += f" ({rutina['peso']}kg)"
         
-        rutina_label = Label(
+        rutina_label = ModernLabel(
             text=info_text,
-            text_size=(None, None),
-            color=(1, 1, 1, 1)
+            label_type='small',
+            halign='left',
+            valign='middle'
         )
+        rutina_label.text_size = (180, None)
         
         # Botón eliminar
-        delete_btn = Button(
+        delete_btn = ModernButton(
             text='X',
+            button_type='danger',
             size_hint_x=None,
-            width='40dp',
-            background_color=(0.8, 0.3, 0.3, 1)
+            width=40
         )
         delete_btn.bind(on_press=lambda x: self.delete_rutina(index))
         

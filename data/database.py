@@ -68,14 +68,14 @@ class DataManager:
             print(f"Error guardando datos: {e}")
             return False
     
-    def register_user(self, username: str, password: str, email: str) -> Tuple[bool, str]:
+    def register_user(self, username: str, password: str, email: str = '') -> Tuple[bool, str]:
         """
         Registra un nuevo usuario en el sistema
         
         Args:
             username (str): Nombre de usuario
             password (str): Contraseña
-            email (str): Correo electrónico
+            email (str): Correo electrónico (opcional)
             
         Returns:
             Tuple[bool, str]: (éxito, mensaje)
@@ -83,16 +83,16 @@ class DataManager:
         if username in self.data['users']:
             return False, "Usuario ya existe"
         
-        # Crear estructura de datos del usuario
+        # Crear estructura de datos del usuario - completamente vacío
         self.data['users'][username] = {
             'password': password,
-            'email': email,
+            'email': email,  # Opcional, puede estar vacío
             'profile': {
                 'nombre': '',
-                'altura': '',
-                'peso': '',
-                'edad': '',
-                'objetivo': ''
+                'altura': 0.0,
+                'peso': 0.0,
+                'objetivo': '',
+                'photo_path': None  # Sin foto de perfil inicialmente
             },
             'rutinas': [],
             'alimentacion': []
@@ -130,6 +130,31 @@ class DataManager:
         """
         self.data['current_user'] = None
         self.save_data()
+    
+    def delete_user(self) -> Tuple[bool, str]:
+        """
+        Elimina la cuenta del usuario actual y todos sus datos
+        
+        Returns:
+            Tuple[bool, str]: (éxito, mensaje)
+        """
+        if not self.data['current_user']:
+            return False, "No hay usuario autenticado"
+        
+        username = self.data['current_user']
+        
+        # Eliminar el usuario del diccionario
+        if username in self.data['users']:
+            del self.data['users'][username]
+        
+        # Cerrar sesión
+        self.data['current_user'] = None
+        
+        # Guardar cambios
+        if self.save_data():
+            return True, "Cuenta eliminada exitosamente"
+        else:
+            return False, "Error al eliminar la cuenta"
     
     def get_current_user_data(self) -> Optional[Dict[str, Any]]:
         """

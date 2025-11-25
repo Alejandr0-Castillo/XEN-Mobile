@@ -1,14 +1,14 @@
 """
 Módulo de gestión del perfil de usuario y cálculos de IMC
+Diseño moderno con colores personalizados
 """
 
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
-from kivy.uix.label import Label
-from kivy.uix.textinput import TextInput
-from kivy.uix.button import Button
 
 from screens.base_screen import BaseScreen
+from utils.theme import Theme, AppConfig
+from utils.widgets import ModernTextInput, ModernButton, ModernLabel
 
 
 class PerfilModule(BoxLayout, BaseScreen):
@@ -25,8 +25,9 @@ class PerfilModule(BoxLayout, BaseScreen):
         """
         super().__init__(**kwargs)
         self.data_manager = data_manager
+        self.theme = Theme()
         self.orientation = 'vertical'
-        self.padding = 20
+        self.padding = AppConfig.PADDING_MEDIUM
         self.spacing = 15
         self.build_ui()
     
@@ -53,20 +54,22 @@ class PerfilModule(BoxLayout, BaseScreen):
         # Cargar perfil existente
         self.load_profile()
     
-    def _create_title(self) -> Label:
+    def _create_title(self) -> ModernLabel:
         """
         Crea el título del módulo
         
         Returns:
-            Label: Título configurado
+            ModernLabel: Título configurado
         """
-        return Label(
+        title = ModernLabel(
             text='Perfil de Usuario',
-            font_size='24sp',
+            label_type='title',
             size_hint_y=None,
-            height='50dp',
-            color=(1, 1, 1, 1)
+            height=50
         )
+        title.color = self.theme.PURPLE
+        title.text_size = (280, None)
+        return title
     
     def _create_form_layout(self) -> GridLayout:
         """
@@ -75,7 +78,7 @@ class PerfilModule(BoxLayout, BaseScreen):
         Returns:
             GridLayout: Formulario configurado
         """
-        form_layout = GridLayout(cols=2, spacing=10, size_hint_y=None, height='250dp')
+        form_layout = GridLayout(cols=2, spacing=12, size_hint_y=None, height=280, padding=5)
         
         # Campos del formulario
         fields = [
@@ -94,54 +97,53 @@ class PerfilModule(BoxLayout, BaseScreen):
         
         return form_layout
     
-    def _create_form_label(self, text: str) -> Label:
+    def _create_form_label(self, text: str) -> ModernLabel:
         """
         Crea un label para el formulario
         
         Args:
-            text (str): Texto del label
+            text: Texto del label
             
         Returns:
-            Label: Label configurado
+            ModernLabel: Label configurado
         """
-        return Label(
+        label = ModernLabel(
             text=text,
-            size_hint_x=0.3,
-            color=(1, 1, 1, 1)
+            label_type='small',
+            size_hint_x=0.4,
+            halign='left'
         )
+        label.text_size = (100, None)
+        return label
     
-    def _create_form_input(self, attr_name: str, is_numeric: bool) -> TextInput:
+    def _create_form_input(self, attr_name: str, is_numeric: bool) -> ModernTextInput:
         """
         Crea un campo de entrada para el formulario
         
         Args:
-            attr_name (str): Nombre del atributo
-            is_numeric (bool): Si acepta solo números
+            attr_name: Nombre del atributo
+            is_numeric: Si acepta solo números
             
         Returns:
-            TextInput: Campo de entrada configurado
+            ModernTextInput: Campo de entrada configurado
         """
         input_filter = 'int' if is_numeric and attr_name == 'edad_input' else 'float' if is_numeric else None
         
-        return TextInput(
-            multiline=False,
-            input_filter=input_filter,
-            background_color=(0.25, 0.25, 0.25, 1),
-            foreground_color=(1, 1, 1, 1)
+        return ModernTextInput(
+            hint_text='',
+            input_filter=input_filter
         )
     
-    def _create_save_button(self) -> Button:
+    def _create_save_button(self) -> ModernButton:
         """
         Crea el botón para guardar el perfil
         
         Returns:
-            Button: Botón configurado
+            ModernButton: Botón configurado
         """
-        btn = Button(
+        btn = ModernButton(
             text='Guardar Perfil',
-            size_hint_y=None,
-            height='48dp',
-            background_color=(0.4, 0.7, 0.4, 1)
+            button_type='success'
         )
         btn.bind(on_press=self.save_profile)
         return btn
@@ -153,12 +155,12 @@ class PerfilModule(BoxLayout, BaseScreen):
         Returns:
             BoxLayout: Layout de información configurado
         """
-        info_layout = BoxLayout(orientation='vertical', size_hint_y=None, height='100dp')
-        self.imc_label = Label(
-            text='IMC: No calculado', 
-            font_size='16sp', 
-            color=(1, 1, 1, 1)
+        info_layout = BoxLayout(orientation='vertical', size_hint_y=None, height=100)
+        self.imc_label = ModernLabel(
+            text='IMC: No calculado',
+            label_type='subtitle'
         )
+        self.imc_label.color = self.theme.PINK_DARK
         info_layout.add_widget(self.imc_label)
         return info_layout
     

@@ -1,1 +1,16 @@
-kivy==2.3.1
+# Xen - Gym Tracker Dependencies
+# Framework principal
+kivy==2.3.0
+
+# Dependencias adicionales para Kivy
+kivy-deps.angle==0.3.3
+kivy-deps.glew==0.3.1
+kivy-deps.sdl2==0.6.0
+
+# Utilidades
+Pillow==10.1.0
+iconfonts==0.1.1
+
+# Testing (opcional)
+pytest==7.4.3
+pytest-cov==4.1.0
